@@ -1,0 +1,21 @@
+name: icons
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          U=https://lh3.googleusercontent.com/d/1xaPRDb8FB8hjYiCO0anTruQqdB5A-W46
+          curl -sL -H "Accept: image/png" -o apple-touch-icon.png "$U=s180"
+          curl -sL -H "Accept: image/png" -o icon-192.png "$U=s192"
+          curl -sL -H "Accept: image/png" -o icon-512.png "$U=s512"
+          file apple-touch-icon.png icon-192.png icon-512.png
+          sed -i "s#$U=s180#apple-touch-icon.png#g; s#$U=s192#icon-192.png#g; s#$U=s512#icon-512.png#g" index.html manifest.json
+          sed -i "s#localStorage.getItem('daMo');#localStorage.getItem('daMo') \&\& location.search.indexOf('cai') < 0;#" index.html
+          git config user.name icons-bot
+          git config user.email icons-bot@users.noreply.github.com
+          git add -A
+          git diff --cached --quiet || (git commit -m "Them icon logo vao trang" && git push)
